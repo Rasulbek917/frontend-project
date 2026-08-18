@@ -12,7 +12,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
-    },
+    },  
   });
 
   if (!res.ok) {
@@ -28,15 +28,24 @@ export async function authenticateWithTelegram(): Promise<void> {
   const tg = (window as any).Telegram?.WebApp;
   const initData: string = tg?.initData ?? "";
 
+  console.log("Telegram WebApp:", tg);
+  console.log("Telegram initData length:", initData.length);
+
   if (!initData) {
-    // Telegramdan tashqarida (lokal dev) ochilgan bo'lishi mumkin
-    console.warn("Telegram initData topilmadi — Mini App faqat Telegram ichida to'liq ishlaydi");
-    return;
+    throw new Error("Telegram initData topilmadi. Mini App Telegram ichidan ochilishi kerak.");
   }
 
-  const { token } = await api<{ token: string }>("/auth/telegram", {
-    method: "POST",
-    body: JSON.stringify({ initData }),
-  });
-  localStorage.setItem("707_token", token);
+  try {
+    const response = await api<{ token: string }>("/auth/telegram", {
+      method: "POST",
+      body: JSON.stringify({ initData }),
+    });
+
+    console.log("Telegram authentication OK");
+
+    localStorage.setItem("707_token", response.token);
+  } catch (error) {
+    console.error("Telegram authentication failed:", error);
+    throw error;
+  }
 }

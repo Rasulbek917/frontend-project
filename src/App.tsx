@@ -17,10 +17,17 @@ export default function App() {
 
   useEffect(() => {
     authenticateWithTelegram()
-      .then(() => setReady(true))
+      .then(() => {
+        console.log("TELEGRAM AUTH: OK");
+        setReady(true);
+      })
       .catch((e) => {
-        console.error(e);
-        setAuthError("Autentifikatsiya xatosi. Botni Telegram orqali qayta oching.");
+        console.error("AUTH ERROR:", e);
+        setAuthError(
+          e instanceof Error
+            ? e.message
+            : "Autentifikatsiya xatosi"
+        );
         setReady(true);
       });
   }, []);
